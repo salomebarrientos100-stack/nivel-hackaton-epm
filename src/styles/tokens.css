@@ -1,0 +1,21 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(99.4% 0.004 150); --color-paper-2: oklch(95.6% 0.017 151); --color-paper-3: oklch(91% 0.034 151);
+  --color-ink: oklch(23% 0.03 158); --color-ink-2: oklch(36% 0.03 158); --color-muted: oklch(46% 0.018 158);
+  --color-rule: oklch(88% 0.025 151); --color-field-edge: oklch(60% 0.03 158);
+  --color-accent: oklch(50.3% 0.14 149.6); --color-accent-ink: oklch(99.4% 0.004 150); --color-focus: oklch(38% 0.059 252);
+  --color-accent-deep: oklch(38% 0.11 152); --color-lime: oklch(78.2% 0.222 133.3); --color-peak: oklch(72.2% 0.19 50.2); --color-peak-ink: oklch(45% 0.13 45); --color-water: oklch(69.7% 0.133 242.6); --color-water-soft: oklch(90% 0.05 240);
+  --color-glow: oklch(93% 0.12 95);
+  --color-glow-deep: oklch(82% 0.16 85); --color-night: oklch(30% 0.05 252); --color-night-2: oklch(38% 0.059 252); --color-night-ink: oklch(95% 0.012 240); --color-danger: oklch(55.7% 0.224 28.8);
+  --color-capy: oklch(58% 0.085 62); --color-capy-dark: oklch(42% 0.07 55); --color-capy-light: oklch(74% 0.07 70);
+  --font-display: "Fredoka Variable", ui-rounded, ui-sans-serif, sans-serif; --font-body: "Figtree Variable", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 18px; --radius-control: 12px; --text-figure: 3.2rem; --text-figure-s: 2.2rem; --display-weight: 600; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+}

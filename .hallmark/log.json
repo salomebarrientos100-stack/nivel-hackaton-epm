@@ -1,0 +1,26 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand: EPM",
+  "axes": "light/rounded-sans/chromatic-green",
+  "hero": "none (app)",
+  "nav": "portal doors; phone tab bar; EPM top bar",
+  "footer": "data source line",
+  "imagery": "product built + SVG mascot",
+  "photos": [],
+  "entry": "portal",
+  "sections": [
+   "hogar: hoy, casa, factura, barrio, beneficios",
+   "epm: hogares, ficha, nino, piloto",
+   "tablet"
+  ],
+  "signature": "Chigüi in the reservoir; plain-language ICE search",
+  "waived": [
+   "80"
+  ],
+  "prompt": "MVP Hackatón EPM: app hogares + panel EPM",
+  "date": "2026-12-01",
+  "mode": "build"
+ }
+]
