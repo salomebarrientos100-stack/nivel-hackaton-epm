@@ -40,7 +40,7 @@ Cada cifra de la app lleva una etiqueta de origen. Los barrios y la ubicación d
 
 ## Uso de inteligencia artificial
 
-El código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en el computador del equipo. Para escribir el código, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio ni a ningún otro servicio. La app no usa IA en tiempo de ejecución: la búsqueda en lenguaje natural del panel funciona con reglas locales.
+El código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en el computador del equipo. Para escribir el código, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio ni a ningún otro servicio. La búsqueda en lenguaje natural del panel funciona con reglas locales. La voz de Chigüi es Supertonic 2 (modelo de voz abierto, licencia OpenRAIL), que corre dentro del navegador con Transformers.js: la primera vez se bajan el motor (jsDelivr) y el modelo (Hugging Face, unos 260 MB) y quedan en caché; el texto que lee Chigüi nunca sale del computador. Si la voz no carga, la app usa la voz del sistema.
 
 ## Tecnología
 

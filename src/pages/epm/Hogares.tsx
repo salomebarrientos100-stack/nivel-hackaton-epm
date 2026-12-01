@@ -53,7 +53,7 @@ export function Hogares() {
             {EJEMPLOS.map((e) => <button key={e} type="button" className="chip" onClick={() => buscar(e)}>{e}</button>)}
           </div>
         )}
-        <p className="fine"><Origen tipo="propuesta">búsqueda en lenguaje natural</Origen> En este MVP la interpretan reglas locales y los filtros quedan a la vista; en producción, un modelo de lenguaje.</p>
+        <p className="fine">En este MVP la interpretan reglas locales y los filtros quedan a la vista; en producción, un modelo de lenguaje.</p>
       </section>
 
       <section className="stats" aria-label="Resumen">

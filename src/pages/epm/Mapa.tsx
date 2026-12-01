@@ -101,7 +101,7 @@ export function Mapa() {
           <Link className="btn btn-secondary" to={`/epm/hogar/${sel.id}`}>Abrir ficha de {sel.id}</Link>
         </aside>
       </div>
-      <p className="fine">{M.lectura}. El anillo marca hogares con paneles. <Origen tipo="simulado">los barrios y la posición de cada punto son ilustrativos: el reto no trae dirección</Origen></p>
+      <p className="fine">{M.lectura}. El anillo marca hogares con paneles.</p>
 
       <section>
         <h2>Resumen por barrio</h2>

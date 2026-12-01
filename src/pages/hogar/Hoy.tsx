@@ -54,7 +54,7 @@ export function Hoy() {
       <section className="today">
         <h2>Tu día, hora por hora</h2>
         <Curva24 serie={h.hoy.horas} referencia={h.perfil} refEtiqueta="Tu promedio del año" marca={hr} etiqueta={`Consumo por hora del ${fecha(h.hoy.fecha)}`} inyeccion={h.solar ? h.inyeccion : undefined} />
-        <p className="fine"><Origen tipo="real">último día medido, {fecha(h.hoy.fecha)}</Origen>. La hora es la de tu reloj.</p>
+        <p className="fine">La hora es la de tu reloj.</p>
       </section>
 
       <Link to="../casa" className="ice-strip">

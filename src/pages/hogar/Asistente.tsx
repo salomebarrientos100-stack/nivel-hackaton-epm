@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { horaActual, kwh, n0, pesos, hora, type Datos, type Hogar } from '../../data';
-import { hablar, normalizar, useEscucha } from '../../lib/voz';
+import { VOCES, VOZ_CHIGUI, callar, despertarAudio, elegirVoz, hablar, normalizar, prepararVoz, useEscucha, useVozChigui } from '../../lib/voz';
 import { SUB_NOMBRE, enLaHora, prediccionFactura, rankingBarrios } from './calc';
 
+const SALUDOS = ['¡Claro!', '¡Te cuento!', '¡Buena pregunta!', '¡Mira!'];
+let iSaludo = 0;
+
 function responder(q: string, h: Hogar, d: Datos): string {
+  const r = responderDato(q, h, d);
+  return r.startsWith('Puedes preguntarme') ? `¡Hola! ${r}` : `${SALUDOS[iSaludo++ % SALUDOS.length]} ${r}`;
+}
+
+function responderDato(q: string, h: Hogar, d: Datos): string {
   const t = normalizar(q);
   const hr = horaActual();
   const a = enLaHora(h, d, hr);
@@ -25,6 +33,9 @@ export function Asistente({ h, d }: { h: Hogar; d: Datos }) {
   const [resp, setResp] = useState<{ q: string; a: string } | null>(null);
   const preguntar = (q: string) => { const a = responder(q, h, d); setResp({ q, a }); hablar(a); };
   const voz = useEscucha(preguntar);
+  const vc = useVozChigui();
+  const [vozSel, setVozSel] = useState(VOZ_CHIGUI.voz);
+  useEffect(() => { if (abierto) prepararVoz(); else callar(); }, [abierto]);
   return (
     <div className={`assistant${abierto ? ' is-open' : ''}`}>
       {abierto && (
@@ -33,12 +44,20 @@ export function Asistente({ h, d }: { h: Hogar; d: Datos }) {
             <h2>Pregúntale a Chigüi</h2>
             <button type="button" className="btn btn-ghost" onClick={() => setAbierto(false)}>Cerrar</button>
           </div>
+          <div className="assistant-voces" role="group" aria-label="Voz de Chigüi">
+            <span>Voz</span>
+            {VOCES.map((v, i) => (
+              <button key={v} type="button" className="assistant-voz" aria-pressed={vozSel === v}
+                onClick={() => { elegirVoz(v); setVozSel(v); hablar('¡Hola! Soy Chigüi. ¡Juntos cuidamos el embalse!'); }}>{i + 1}</button>
+            ))}
+          </div>
           {resp ? (
             <div className="assistant-turn" aria-live="polite">
               <p className="assistant-q">{resp.q}</p>
               <p className="assistant-a">{resp.a}</p>
             </div>
           ) : <p className="assistant-hint">Habla o escribe: «¿cuánto ahorro si apago ahora?»</p>}
+          {vc.fase === 'cargando' && <p className="assistant-hint" aria-live="polite">Preparando la voz de Chigüi{vc.avance > 0.01 ? ` (${Math.min(99, Math.round(vc.avance * 100))} %)` : ''}. Solo la primera vez.</p>}
           {voz.estado === 'escuchando' && <p className="assistant-live" aria-live="polite">{voz.parcial || 'Te escucho…'}</p>}
           {voz.estado === 'error' && <p className="assistant-error" role="alert">{voz.error}</p>}
           <form className="assistant-form" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) { preguntar(texto); setTexto(''); } }}>
@@ -49,7 +68,7 @@ export function Asistente({ h, d }: { h: Hogar; d: Datos }) {
         </div>
       )}
       <button type="button" className={`mic${voz.estado === 'escuchando' ? ' is-live' : ''}`} aria-label={voz.estado === 'escuchando' ? 'Dejar de escuchar' : 'Hablarle a Chigüi'}
-        onClick={() => { setAbierto(true); if (voz.estado === 'escuchando') voz.parar(); else voz.escuchar(); }}>
+        onClick={() => { despertarAudio(); setAbierto(true); if (voz.estado === 'escuchando') voz.parar(); else voz.escuchar(); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
       </button>
     </div>

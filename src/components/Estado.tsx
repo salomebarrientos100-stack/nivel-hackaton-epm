@@ -48,6 +48,6 @@ export function NoEncontrado() {
 
 /** Etiqueta honesta del origen de un número. */
 export function Origen({ tipo, children }: { tipo: 'real' | 'estimado' | 'simulado' | 'propuesta'; children?: ReactNode }) {
-  const txt = { real: 'Dato real del reto', estimado: 'Estimado con los datos', simulado: 'Simulado', propuesta: 'Propuesta' }[tipo];
+  const txt = { real: 'Dato real del reto', estimado: 'Estimado', simulado: 'Simulado', propuesta: 'Propuesta' }[tipo];
   return <span className={`origin origin-${tipo}`}>{txt}{children ? <>: {children}</> : null}</span>;
 }

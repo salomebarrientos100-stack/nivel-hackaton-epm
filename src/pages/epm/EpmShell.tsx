@@ -25,7 +25,7 @@ export function EpmShell() {
             <>
               <Outlet context={d} />
               <footer className="epm-foot">
-                {d.fuente}, de {fecha(d.hogares.map((h) => h.desde).sort()[0])} a {fecha(d.hogares[0].hasta)}. Los datos no salen de este computador.
+                {d.fuente}, de {fecha(d.hogares.map((h) => h.desde).sort()[0])} a {fecha(d.hogares[0].hasta)}.
               </footer>
             </>
           )}
