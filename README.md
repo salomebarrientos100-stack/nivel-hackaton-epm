@@ -36,7 +36,7 @@ cd .. && npm run datos                 # la app toma el riesgo, el ICE y El Niñ
 
 ## Portafolio por hogar
 
-Cada hogar recibe hasta 3 productos del portafolio de EPM del reto (EFICIENCIA, SOLAR, SOLAR_COMUNITARIA, SOLAR_BATERIAS, EPM_A_TU_PUERTA, PREPAGO), ordenados por un puntaje de 0 a 100 y justificados con señales de sus datos: riesgo de mora, consumo frente a los demás hogares, consumo de día y en hora pico, energía entregada a la red, energía reactiva y regularidad. Las reglas están en `scripts/build-data.mjs`. `npm run datos` también escribe `notebook/salidas/portafolio_hogares.csv`.
+Cada hogar recibe hasta 3 productos del portafolio de EPM del reto (EFICIENCIA, SOLAR, SOLAR_COMUNITARIA, SOLAR_BATERIAS, EPM_A_TU_PUERTA, PREPAGO), ordenados por un puntaje de 0 a 100 y justificados con señales de sus datos: riesgo de mora, consumo frente a los demás hogares, consumo de día y en hora pico, energía entregada a la red, energía reactiva y regularidad. Las reglas, la matriz de puntajes y un análisis de sensibilidad están en la sección 9 del notebook, que escribe `notebook/salidas/portafolio_hogares.csv`; la app toma el portafolio de ahí. `scripts/build-data.mjs` tiene las mismas reglas como respaldo si no se ha corrido el notebook.
 
 ## Qué es real, estimado o simulado
 

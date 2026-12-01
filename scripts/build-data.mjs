@@ -263,7 +263,9 @@ for (const h of hogares) {
   }
 
   const productos = cand.filter((c) => c.puntaje >= 35).sort((a, b) => b.puntaje - a.puntaje).map((c, i) => ({ ...c, prioridad: i + 1 }));
-  h.productos = productos.slice(0, 3);
+  // Si existe la salida del notebook, el portafolio viene de ahí (sección 9), igual que el riesgo y el ICE; estas reglas quedan de respaldo.
+  const nbPort = NB?.portafolio?.[h.id];
+  h.productos = nbPort ? nbPort.map((p) => ({ ...p, id: p.codigo.toLowerCase(), senal: p.senales[0] })) : productos.slice(0, 3);
   h.kwPuntaMovible = r3(movible / PUNTA.length); // kW promedio que se puede quitar de la punta
 }
 
@@ -279,8 +281,8 @@ fs.writeFileSync(OUT, JSON.stringify({
   modelo: NB?.modelo ?? null, nino: NB?.nino ?? null,
   promedio, hogares,
 }));
-// Portafolio por hogar en CSV (entregable), junto a las salidas del notebook: no se sube.
-{
+// Portafolio por hogar en CSV: lo escribe el notebook; solo si no hay notebook se escribe aquí. No se sube.
+if (!NB?.portafolio) {
   const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const filas = [['hogar', 'prioridad', 'codigo', 'producto', 'puntaje', 'justificacion', 'kwh_mes', 'pesos_mes'].join(',')];
   for (const h of hogares) for (const p of h.productos) filas.push([h.id, p.prioridad, p.codigo, q(p.nombre), p.puntaje, q(p.senales.join('; ')), p.kwhMes, p.pesosMes].join(','));
@@ -289,6 +291,6 @@ fs.writeFileSync(OUT, JSON.stringify({
   fs.writeFileSync(csv, '\ufeff' + filas.join('\n') + '\n');
   console.log(`portafolio por hogar → ${csv}`);
 }
-console.log(NB ? `riesgo, ICE y El Niño del notebook (${NB.modelo.nombre}, AUC ${NB.modelo.auc})` : 'sin notebook/salidas/modelo_app.json: riesgo por regla provisional');
+console.log(NB ? `riesgo, ICE, El Niño y portafolio del notebook (${NB.modelo.nombre}, AUC ${NB.modelo.auc})` : 'sin notebook/salidas/modelo_app.json: riesgo por regla provisional');
 console.log(`ok: ${hogares.length} hogares → ${OUT} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
 for (const h of hogares) console.log(h.id, 'ICE', h.ice, h.segmento, h.arquetipo, 'riesgo', h.pago.riesgo, 'sub', JSON.stringify(h.sub), h.productos.map((p) => `${p.codigo}:${p.puntaje}`).join(' '));

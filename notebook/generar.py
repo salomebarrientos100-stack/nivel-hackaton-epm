@@ -19,7 +19,8 @@ Hackatón Innóvate Grupo EPM 2026. Este cuaderno va de los datos crudos del ret
 6. ICE: subíndices, pesos y por qué esos pesos
 7. Arquetipos de consumo
 8. Impacto ante El Niño: MW en punta, GWh y clientes en riesgo, con intervalos
-9. Salidas y limitaciones
+9. Portafolio de productos por hogar
+10. Salidas y limitaciones
 
 **Reglas que respeta:** los datos se leen de una carpeta local y no salen del computador. Todas las cifras se calculan aquí; no hay números escritos a mano en el texto. Este cuaderno se escribió con ayuda de IA (Claude), declarado según las reglas del reto.
 """)
@@ -542,7 +543,168 @@ print(f'La mitad de la potencia movible está en {int((acum < 0.5).sum()) + 1} d
       + ', '.join(orden_kw.index[: int((acum < 0.5).sum()) + 1]))
 """)
 
-md("## 9. Salidas")
+md("""
+## 9. Portafolio de productos por hogar
+
+El reto entrega seis productos de EPM (`portafolio.csv`). Para cada hogar recomendamos **hasta 3, ordenados por prioridad**, y cada uno se justifica con señales de sus propios datos.
+
+**Cómo se decide.** Cada producto tiene una regla de negocio que da un **puntaje de 0 a 100** a partir de señales medibles. Un producto entra si su puntaje llega a **35**, y se ordenan de mayor a menor.
+
+| Código | Señales que lo activan | Puntaje |
+|---|---|---|
+| `PREPAGO` | riesgo de mora alto (≥ 40) o 2 facturas pendientes o más | riesgo del modelo + 5 por factura pendiente (máximo 4) |
+| `EFICIENCIA` | consumo diario alto frente a los demás; consumo permanente alto | % de hogares que gastan menos + 15 si el permanente pasa de 100 W |
+| `SOLAR` | consumo de 9 a. m. a 4 p. m. mayor a 1,2 kWh, sin paneles, riesgo de mora menor a 50 | consumo diurno frente a 2,5 kWh, menos la mitad del riesgo |
+| `SOLAR_BATERIAS` | ya tiene paneles y entrega energía a la red; o mucha punta, buen pago y consumo alto | 75 si tiene paneles; si no, según su % en punta y su riesgo |
+| `SOLAR_COMUNITARIA` | mucho consumo en la hora pico; suma si no puede instalar paneles | 0,8 × (100 − subíndice de punta) + 20 si no puede instalar |
+| `EPM_A_TU_PUERTA` | energía reactiva alta (motores o equipos desajustados) o consumo muy irregular | % de reactiva + 25 si es irregular |
+
+**Lo que esto no es.** No hay datos de qué productos compraron los hogares, así que estas reglas **no se pueden validar contra un resultado**. Son reglas de negocio explícitas y auditables; abajo se prueba qué tan sensibles son a sus propias constantes, y el piloto A/B de la app es la forma de medir si funcionan.
+""")
+py("""
+CATALOGO = {   # tal como lo entrega el reto (portafolio.csv)
+    'EFICIENCIA': ('Eficiencia energética (diagnóstico energético profundo)', 'Visita técnica que identifica dónde se pierde energía en el hogar y qué cambiar para consumir menos.'),
+    'SOLAR': ('Solar', 'Paneles en el techo para que el hogar genere su propia energía.'),
+    'SOLAR_COMUNITARIA': ('Solar comunitaria (VPP)', 'Participar en una planta solar virtual o en programas de respuesta de la demanda, sin instalar nada en casa.'),
+    'SOLAR_BATERIAS': ('Solar + Baterías', 'Paneles con almacenamiento para usar la energía generada en otros momentos del día.'),
+    'EPM_A_TU_PUERTA': ('EPM a tu puerta', 'Servicios técnicos para el hogar: instalación, reparación y mantenimiento de electro y gasodomésticos; reparación de redes internas de agua, gas y energía; y asistencias contra imprevistos 24/7 por suscripción.'),
+    'PREPAGO': ('Energía prepago', 'Pagar la energía por adelantado y controlar el gasto.'),
+}
+HSP, UMBRAL = 4, 35                      # horas de sol pico supuestas; puntaje mínimo para recomendar
+redondo = lambda x: int(np.floor(x + 0.5))                         # redondeo comercial (0,5 sube), igual que la app
+r2 = lambda x: np.floor(x * 100 + 0.5) / 100
+coma = lambda x: f'{r2(x):.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+def pct_app(v, q):                                                 # percentil sin interpolar, igual que la app
+    v = np.sort(np.asarray(v)); return v[min(len(v) - 1, int(np.floor(q * len(v))))]
+
+# Señales por hogar, calculadas igual que en la app para que ambas muestren las mismas cifras
+pagos = fact.assign(tarde=(fact.date_payment - fact.date_expiration).dt.days > 0, pendiente=fact.state == 'Pendiente')
+precios = pd.concat([fact.id_service, fact.concepts.apply(conceptos).precio], axis=1)
+sen = pd.DataFrame(index=H.index)
+for i, c in cons.groupby('id_service'):
+    pos = c.cons[c.cons > 0]
+    b = pct_app(pos, 0.10)
+    dd = diasc[diasc.id_service == i].kwh
+    sen.loc[i, 'base'] = np.floor(b * 1000 + 0.5) / 1000
+    sen.loc[i, 'cv'] = dd.std(ddof=0) / dd.mean()
+    sen.loc[i, 'picos_dia'] = (c.cons > max(b + 0.25, pct_app(c.cons, 0.97))).sum() / len(dd)
+    sen.loc[i, 'reactiva'] = c.reactive_in.fillna(0).sum() / c.cons.sum()
+    sen.loc[i, 'dias'] = c.dia.nunique()
+sen['kwh_dia'] = H.kwh_dia
+sen['punta_dia'] = H.punta_kwh_dia
+sen['punta_share'] = H.punta_share
+sen['diurno'] = perfil[list(range(9, 16))].sum(axis=1)
+sen['solar'] = H.solar
+sen['solar_kwh'] = H.solar_kwh
+sen['precio'] = precios[precios.precio > 0].groupby('id_service').precio.mean().round()
+sen['riesgo'] = score.riesgo_modelo.reindex(H.index)
+sen['tarde'] = pagos.groupby('id_service').tarde.sum()
+sen['pendientes'] = pagos.groupby('id_service').pendiente.sum()
+sen['mora_max'] = mora.groupby('id_service').days.max().reindex(H.index).fillna(0)
+sen['sub_punta'] = S.punta.round()
+sen['sub_eficiencia'] = S.eficiencia.round()
+sen = sen.fillna({'tarde': 0, 'pendientes': 0})
+sen[['kwh_dia', 'base', 'punta_share', 'diurno', 'reactiva', 'cv', 'picos_dia', 'solar', 'riesgo', 'tarde', 'pendientes', 'mora_max']].round(3)
+""")
+py("""
+def candidatos(x, k=None):
+    # Todos los productos con su puntaje (sin filtrar). k escala el puntaje de cada producto (para la sensibilidad).
+    k = k or {}
+    out = []
+    def add(cod, puntaje, senales, **extra):
+        p = redondo(max(0, min(100, puntaje * k.get(cod, 1))))
+        out.append(dict(codigo=cod, nombre=CATALOGO[cod][0], que=CATALOGO[cod][1], puntaje=p, senales=senales, **extra))
+    movible = x.punta_dia * 0.3
+    mas_que = redondo(100 - x.sub_eficiencia)
+    mora = x.riesgo >= 40 or x.pendientes >= 2
+    if mora:
+        add('PREPAGO', x.riesgo + 5 * min(4, x.pendientes), [
+            f'Riesgo de mora de {x.riesgo:.0f} de 100',
+            f"{x.tarde:.0f} {'pago tardío' if x.tarde == 1 else 'pagos tardíos'} y {x.pendientes:.0f} {'factura pendiente' if x.pendientes == 1 else 'facturas pendientes'}",
+            *([f'Mora de hasta {x.mora_max:.0f} días'] if x.mora_max else [])],
+            kwhMes=0, pesosMes=0, nota='Controlar el gasto antes de que crezca la deuda; no ofrecerle créditos nuevos')
+    ahorro = x.kwh_dia * 0.15 * 30
+    add('EFICIENCIA', mas_que + (15 if x.base > 0.1 else 0), [
+        f'Gasta {coma(x.kwh_dia)} kWh al día, más que el {mas_que} % de los hogares',
+        f'{redondo(x.base * 1000)} W encendidos todo el día (nevera, equipos en espera)'],
+        kwhMes=r2(ahorro), pesosMes=redondo(ahorro * x.precio), nota='Supuesto: el diagnóstico baja 15 % el consumo')
+    if not x.solar and x.diurno > 1.2 and x.riesgo < 50:
+        kwp = r2(x.diurno / HSP)
+        add('SOLAR', min(100, x.diurno / 2.5 * 100) - x.riesgo / 2, [
+            f'{coma(x.diurno)} kWh al día entre 9 a. m. y 4 p. m., cuando hay sol',
+            f'Riesgo de mora de {x.riesgo:.0f} de 100: puede financiar los paneles'],
+            kwhMes=r2(x.diurno * 30), pesosMes=redondo(x.diurno * 30 * x.precio), kwp=kwp, nota=f'Sistema de {coma(kwp)} kWp, con {HSP} horas de sol pico supuestas')
+    if x.solar:
+        add('SOLAR_BATERIAS', 75, [
+            f'Entregó {redondo(x.solar_kwh)} kWh a la red en el periodo medido',
+            f'{redondo(x.punta_share * 100)} % de su energía cae de 6 a 10 p. m.: la batería guarda el sol para la noche'],
+            kwhMes=r2(x.solar_kwh / (x.dias / 30)), pesosMes=0, nota='Revisar primero su mora: ofrecer solo con plan de pago' if mora else 'Usa en la noche lo que hoy regala a la red')
+    elif x.punta_share >= 0.23 and x.riesgo < 30 and x.kwh_dia >= 4:
+        add('SOLAR_BATERIAS', (x.punta_share - 0.15) * 400 + (30 - x.riesgo), [
+            f'{redondo(x.punta_share * 100)} % de su energía cae de 6 a 10 p. m.',
+            f'Gasta {coma(x.kwh_dia)} kWh al día y tiene riesgo de mora de {x.riesgo:.0f} de 100'],
+            kwhMes=0, pesosMes=0, nota='Paneles de día y batería para la hora pico')
+    no_instala = x.riesgo >= 40 or x.diurno <= 1.2
+    add('SOLAR_COMUNITARIA', (100 - x.sub_punta) * 0.8 + (20 if no_instala else 0), [
+        f'{redondo(x.punta_share * 100)} % de su energía cae en la hora pico, de 6 a 10 p. m.',
+        f'Podría mover {coma(movible / len(PUNTA))} kW fuera de la punta con avisos de Nivel',
+        *(['No necesita techo ni crédito: no instala nada en casa'] if no_instala else [])],
+        kwhMes=r2(movible * 30), pesosMes=redondo(movible * 30 * x.precio * 0.15), nota='Mover 30 % de la punta; descuento propuesto de 15 % sobre lo movido')
+    irregular = x.cv >= 0.3
+    if x.reactiva >= 0.3 or irregular:
+        add('EPM_A_TU_PUERTA', x.reactiva * 100 + (25 if irregular else 0), [
+            *([f'Energía reactiva igual al {redondo(x.reactiva * 100)} % de la activa: posible motor o electrodoméstico desajustado'] if x.reactiva >= 0.3 else []),
+            *([f'Consumo muy irregular de un día a otro (variación de {redondo(x.cv * 100)} %)'] if irregular else []),
+            *(['Cargas fuertes y cortas a diario: posible ducha eléctrica, revisar la instalación'] if x.picos_dia > 0.5 else [])],
+            kwhMes=0, pesosMes=0, nota='Revisión técnica por suscripción')
+    return out
+
+def recomendar(x, k=None, umbral=UMBRAL):
+    c = sorted([p for p in candidatos(x, k) if p['puntaje'] >= umbral], key=lambda p: -p['puntaje'])[:3]   # orden estable ante empates
+    return [dict(p, prioridad=j + 1) for j, p in enumerate(c)]
+
+PORTAFOLIO = {i: recomendar(sen.loc[i]) for i in H.index}
+portafolio = pd.DataFrame([dict(hogar=i, prioridad=p['prioridad'], codigo=p['codigo'], puntaje=p['puntaje'], justificacion='; '.join(p['senales']),
+                                kwh_mes=p['kwhMes'], pesos_mes=p['pesosMes']) for i, ps in PORTAFOLIO.items() for p in ps])
+portafolio.set_index(['hogar', 'prioridad'])
+""")
+py("""
+# Puntaje de cada producto en cada hogar (en blanco: la regla no aplica; en gris: no llega a 35)
+M = pd.DataFrame({i: {p['codigo']: p['puntaje'] for p in candidatos(sen.loc[i])} for i in H.index}).T.reindex(columns=list(CATALOGO))
+fig, ax = plt.subplots(figsize=(10, 3.6))
+im = ax.imshow(M.T.where(M.T >= UMBRAL), aspect='auto', cmap='Greens', vmin=0, vmax=100)
+ax.imshow(np.where(M.T.values < UMBRAL, 1.0, np.nan), aspect='auto', cmap='Greys', vmin=0, vmax=4)
+for (j, i), v in np.ndenumerate(M.T.values):
+    if not np.isnan(v): ax.text(i, j, f'{v:.0f}', ha='center', va='center', fontsize=7, color='white' if v >= 70 else '#333')
+ax.set_xticks(range(len(M))); ax.set_xticklabels(M.index, rotation=90); ax.set_yticks(range(len(M.columns))); ax.set_yticklabels(M.columns)
+ax.set_title('Puntaje de cada producto por hogar (gris: menos de 35; se recomiendan los 3 mayores)'); plt.colorbar(im, ax=ax, fraction=0.02); plt.tight_layout(); plt.show()
+print('Hogares a los que se les recomienda cada producto:', portafolio.codigo.value_counts().to_dict())
+print('Productos por hogar:', portafolio.groupby('hogar').size().value_counts().sort_index().to_dict())
+""")
+md("""
+### Qué tan sensible es el portafolio a sus propias constantes
+Las constantes de las reglas (cuánto suma cada señal, el umbral de 35) son decisiones de negocio. Para ver si el resultado depende de ellas, se simula 2.000 veces: el puntaje de **cada producto** se multiplica por un factor al azar entre 0,8 y 1,2 y el umbral se mueve entre 30 y 40. Se mide cuántas veces cada hogar conserva su **primer producto** y su **conjunto** de recomendados.
+""")
+py("""
+CODIGOS = list(CATALOGO)
+base_set = {i: [p['codigo'] for p in ps] for i, ps in PORTAFOLIO.items()}
+igual_1, jacc = [], []
+for _ in range(2000):
+    k = dict(zip(CODIGOS, rng.uniform(0.8, 1.2, len(CODIGOS)))); u = rng.uniform(30, 40)
+    for i in H.index:
+        s_ = [p['codigo'] for p in recomendar(sen.loc[i], k, u)]; b_ = base_set[i]
+        igual_1.append((i, (s_[:1] == b_[:1])))
+        jacc.append((i, len(set(s_) & set(b_)) / max(1, len(set(s_) | set(b_)))))
+igual_1 = pd.DataFrame(igual_1, columns=['hogar', 'igual']).groupby('hogar').igual.mean()
+jacc = pd.DataFrame(jacc, columns=['hogar', 'j']).groupby('hogar').j.mean()
+sens = pd.DataFrame({'primer producto': [base_set[i][0] if base_set[i] else '' for i in H.index], 'mismo primer producto': igual_1, 'coincidencia del conjunto (Jaccard)': jacc}, index=H.index)
+print(f'Con constantes ±20 % y umbral entre 30 y 40, el primer producto se mantiene el {igual_1.mean():.0%} de las veces '
+      f'y el conjunto coincide en promedio un {jacc.mean():.0%} (Jaccard).')
+print('Hogares cuyo primer producto cambia en más del 30 % de las simulaciones:', ', '.join(igual_1[igual_1 < 0.7].index) or 'ninguno')
+sens.round(2)
+""")
+
+md("## 10. Salidas")
 py("""
 ficha = H.join(S.round(0).add_prefix('sub_')).join(score[['p_mora', 'riesgo_modelo']])
 ficha['kw_punta_movible'] = kw_mov
@@ -552,6 +714,7 @@ ficha[cols].sort_values('ice', ascending=False).to_csv(SALIDAS / 'ice_por_hogar.
 et.assign(p_validacion_por_hogar=oof[ELEGIDO])[['id_service', 'date', 'date_expiration', 'state', 'payment_value', 'y', 'p_validacion_por_hogar'] + VARIABLES] \\
   .to_csv(SALIDAS / 'scoring_facturas.csv', index=False, float_format='%.4f')
 tabla_nino.to_csv(SALIDAS / 'el_nino.csv', float_format='%.2f')
+portafolio.to_csv(SALIDAS / 'portafolio_hogares.csv', index=False, encoding='utf-8-sig')
 pd.concat({'por hogar': res_hogar, 'en el tiempo': res_tiempo}).to_csv(SALIDAS / 'validacion_modelo.csv', float_format='%.4f')
 # para la app: scripts/build-data.mjs lee este archivo (local, ignorado por git) y reemplaza su regla provisional
 rb_ = res_hogar.loc['Línea base: atraso histórico']; rm_ = res_hogar.loc[ELEGIDO]
@@ -564,6 +727,8 @@ app_json = {
                     'segmento': str(H.segmento[i]), 'sub': {k: int(round(S.loc[i, k])) for k in S.columns}} for i in H.index},
     'nino': {k: {'v': round(float(puntual[k]), 3), 'lo': round(float(boot[k].quantile(0.05)), 3), 'hi': round(float(boot[k].quantile(0.95)), 3)}
              for k in ['MW', 'GWh', 'alto_riesgo', 'cartera_mes']},
+    'portafolio': {i: [{k: (float(v) if isinstance(v, (np.floating, float)) else int(v) if isinstance(v, (np.integer,)) else v) for k, v in p.items()} for p in ps]
+                   for i, ps in PORTAFOLIO.items()},
 }
 (SALIDAS / 'modelo_app.json').write_text(json.dumps(app_json, ensure_ascii=False, indent=1))
 print('Escrito en', SALIDAS.resolve()); print(*sorted(p.name for p in SALIDAS.glob('*.*')), sep='\\n')
@@ -576,6 +741,7 @@ print(f'  Datos: {len(cons):,} horas de {cons.id_service.nunique()} hogares; {le
 print(f"  Variables del modelo: «{mejor.variables}», C = {C_ELEGIDO}")
 print(f"  Modelo de mora ({ELEGIDO}): AUC por hogar {r['AUC']:.2f} [{r['AUC 5 %']:.2f}, {r['AUC 95 %']:.2f}] frente a {rb['AUC']:.2f} de la línea base;"
       f" en el tiempo {res_tiempo.loc[ELEGIDO, 'AUC']:.2f}.")
+print(f'  Portafolio: {len(portafolio)} recomendaciones en {portafolio.hogar.nunique()} hogares; el primer producto se mantiene el {igual_1.mean():.0%} de las veces con constantes ±20 %.')
 print(f"  ICE: {H.segmento.value_counts().to_dict()}; con pesos ±5 puntos el orden se mantiene (Spearman mediano {np.median(rho_cerca):.2f}).")
 t = tabla_nino.iloc[:, :]
 print(f"  El Niño, escenario base: {t.iloc[0, 0]:,.1f} MW [{t.iloc[0, 1]:,.1f}, {t.iloc[0, 2]:,.1f}], {t.iloc[1, 0]:,.1f} GWh al año [{t.iloc[1, 1]:,.1f}, {t.iloc[1, 2]:,.1f}],"
@@ -591,6 +757,7 @@ md("""
 - **Señales de uso inferidas.** Cocina, sala, baño y alcobas en la app salen de la forma de la curva, no de medidores por aparato.
 - **El efecto de un alza de tarifa no se puede estimar con estos datos**: no hubo alzas reales y las facturas más caras de lo habitual no se asocian con más mora. Por eso se reporta la cartera en riesgo en pesos y no un número de clientes nuevos en mora.
 - **Los barrios de la app son simulados**: el reto no trae dirección.
+- **El portafolio no está validado contra compras reales.** No hay datos de qué productos adquirieron los hogares; las reglas son explícitas y estables ante cambios de sus constantes, pero su efecto se debe medir en el piloto.
 """)
 
 nb = nbf.v4.new_notebook(cells=celdas, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}, 'language_info': {'name': 'python'}})
