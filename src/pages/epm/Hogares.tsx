@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Medidor } from '../../components/charts';
 import { Origen, Vacio } from '../../components/Estado';
-import { n1, n2, pesos } from '../../data';
+import { n1, n2, nombreCorto, pesos } from '../../data';
 import { EJEMPLOS, aplicar, interpretar } from '../../lib/consulta';
 import { useEscucha } from '../../lib/voz';
 import { useEpm } from './EpmShell';
@@ -53,7 +53,6 @@ export function Hogares() {
             {EJEMPLOS.map((e) => <button key={e} type="button" className="chip" onClick={() => buscar(e)}>{e}</button>)}
           </div>
         )}
-        <p className="fine">En este MVP la interpretan reglas locales y los filtros quedan a la vista; en producción, un modelo de lenguaje.</p>
       </section>
 
       <section className="stats" aria-label="Resumen">
@@ -85,7 +84,7 @@ export function Hogares() {
                     <td className="num">{n2(h.kwhDia)}</td>
                     <td className="num">{n1(h.puntaShare * 100)} %</td>
                     <td className={`num${h.pago.riesgo >= 50 ? ' is-risk' : ''}`}>{h.pago.riesgo}</td>
-                    <td>{h.productos[0]?.nombre ?? 'Ninguna'}</td>
+                    <td>{h.productos[0] ? nombreCorto(h.productos[0]) : 'Ninguna'}</td>
                   </tr>
                 ))}
               </tbody>

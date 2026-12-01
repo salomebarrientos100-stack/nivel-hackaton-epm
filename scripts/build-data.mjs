@@ -13,6 +13,15 @@ const PUNTA = [18, 19, 20, 21];            // 6:00 p. m. a 9:59 p. m.
 const LITROS_POR_KWH = 680;                 // caída de 600 m, eficiencia 90 %: 1000·9,81·600·0,9 J/m³ ≈ 1,47 kWh/m³
 const HSP = 4;                              // horas sol pico al día supuestas para estimar paneles
 const PESOS = { punta: 0.3, eficiencia: 0.25, pago: 0.25, estabilidad: 0.2 };
+// Portafolio de productos de EPM, tal como lo entrega el reto (portafolio.csv).
+const CATALOGO = {
+  EFICIENCIA: { nombre: 'Eficiencia energética (diagnóstico energético profundo)', que: 'Visita técnica que identifica dónde se pierde energía en el hogar y qué cambiar para consumir menos.' },
+  SOLAR: { nombre: 'Solar', que: 'Paneles en el techo para que el hogar genere su propia energía.' },
+  SOLAR_COMUNITARIA: { nombre: 'Solar comunitaria (VPP)', que: 'Participar en una planta solar virtual o en programas de respuesta de la demanda, sin instalar nada en casa.' },
+  SOLAR_BATERIAS: { nombre: 'Solar + Baterías', que: 'Paneles con almacenamiento para usar la energía generada en otros momentos del día.' },
+  EPM_A_TU_PUERTA: { nombre: 'EPM a tu puerta', que: 'Servicios técnicos para el hogar: instalación, reparación y mantenimiento de electro y gasodomésticos; reparación de redes internas de agua, gas y energía; y asistencias contra imprevistos 24/7 por suscripción.' },
+  PREPAGO: { nombre: 'Energía prepago', que: 'Pagar la energía por adelantado y controlar el gasto.' },
+};
 
 // Salida del notebook (notebook/salidas/modelo_app.json): riesgo del modelo de mora, ICE y El Niño. Si no existe, se usa la regla provisional.
 const MODELO_PATH = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'notebook', 'salidas', 'modelo_app.json');
@@ -26,6 +35,7 @@ const sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const r2 = (x) => Math.round(x * 100) / 100;
 const r3 = (x) => Math.round(x * 1000) / 1000;
+const coma = (x) => String(r2(x)).replace('.', ',');   // decimales como se escriben en Colombia
 
 // ---------- consumos ----------
 const H = {};
@@ -188,15 +198,71 @@ for (const h of hogares) {
     resto: { kwhMes: r2(Math.max(0, totalMes - permanenteMes - nocheMes - picosMes)), nota: 'Uso diurno y cargas variables' },
     solar: h.solar ? { kwhMes: r2(h.solarKwh / (h.dias / 30)), nota: 'Energía que el hogar entrega a la red (paneles)' } : null,
   };
-  const productos = [];
+  // Portafolio oficial del reto (portafolio.csv): hasta 3 productos por hogar, ordenados por un puntaje de 0 a 100,
+  // cada uno justificado con señales de sus datos. Un producto entra solo si su puntaje llega a 35.
   const movible = h.puntaDia * 0.3;                // 30 % de la punta se puede mover
-  if (h.sub.punta < 60) productos.push({ id: 'punta', nombre: 'Tarifa punta inteligente', senal: `${Math.round(h.puntaShare * 100)} % de su energía cae de 6 a 10 p. m.`, kwhMes: r2(movible * 30), pesosMes: Math.round(movible * 30 * h.precioKwh * 0.15), nota: 'Mover 30 % de la punta; descuento propuesto de 15 % sobre lo movido' });
-  if (h.base > 0.1) productos.push({ id: 'permanente', nombre: 'Nevera eficiente financiada en la factura', senal: `Consumo permanente de ${Math.round(h.base * 1000)} W, todo el día`, kwhMes: r2(h.base * 0.35 * 24 * 30), pesosMes: Math.round(h.base * 0.35 * 24 * 30 * h.precioKwh), nota: 'Bajar 35 % el consumo permanente' });
   const diurno = [9, 10, 11, 12, 13, 14, 15].reduce((s, i) => s + h.perfil[i], 0);
-  if (!h.solar && h.pago.riesgo < 40 && diurno > 1.2) { const kwp = r2(diurno / HSP); productos.push({ id: 'solar', nombre: 'Paneles solares', senal: `${r2(diurno)} kWh al día entre 9 a. m. y 4 p. m.`, kwhMes: r2(diurno * 30), pesosMes: Math.round(diurno * 30 * h.precioKwh), nota: `Sistema de ${kwp} kWp, con ${HSP} horas de sol pico supuestas`, kwp }); }
-  if (h.pago.riesgo >= 40) productos.unshift({ id: 'prepago', nombre: 'Plan de pago o energía prepago', senal: `${h.pago.tarde} pagos tardíos${h.pago.moraMaxDias ? `, mora de hasta ${h.pago.moraMaxDias} días` : ''}`, kwhMes: 0, pesosMes: 0, nota: 'Proteger antes de cobrar: no ofrecer créditos nuevos' });
-  if (h.solar) productos.unshift({ id: 'excedentes', nombre: 'Aliado solar ante El Niño', senal: `Entregó ${Math.round(h.solarKwh)} kWh a la red`, kwhMes: h.senales.solar.kwhMes, pesosMes: 0, nota: 'Ya genera: revisar su factura y su mora antes de cualquier oferta' });
-  if (!productos.length) productos.push({ id: 'embajador', nombre: 'Embajador del barrio', senal: `ICE de ${h.ice}: entre los hogares con mejor comportamiento`, kwhMes: 0, pesosMes: 0, nota: 'Reconocer y mantener: si no se le felicita, puede empezar a consumir más' });
+  const masQue = 100 - h.sub.eficiencia;           // % aproximado de hogares que gastan menos
+  const cand = [];
+  const add = (codigo, puntaje, senales, extra = {}) => cand.push({ id: codigo.toLowerCase(), codigo, nombre: CATALOGO[codigo].nombre, que: CATALOGO[codigo].que, puntaje: Math.round(Math.max(0, Math.min(100, puntaje))), senales, senal: senales[0], kwhMes: 0, pesosMes: 0, nota: '', ...extra });
+  const tieneMora = h.pago.riesgo >= 40 || h.pago.pendientes >= 2;
+
+  // PREPAGO: riesgo de mora del modelo, pagos tardíos, pendientes y mora.
+  if (tieneMora) add('PREPAGO', h.pago.riesgo + 5 * Math.min(4, h.pago.pendientes), [
+    `Riesgo de mora de ${h.pago.riesgo} de 100`,
+    `${h.pago.tarde} ${h.pago.tarde === 1 ? 'pago tardío' : 'pagos tardíos'} y ${h.pago.pendientes} ${h.pago.pendientes === 1 ? 'factura pendiente' : 'facturas pendientes'}`,
+    ...(h.pago.moraMaxDias ? [`Mora de hasta ${h.pago.moraMaxDias} días`] : []),
+  ], { nota: 'Controlar el gasto antes de que crezca la deuda; no ofrecerle créditos nuevos' });
+
+  // EFICIENCIA: consumo alto frente a los demás y consumo permanente alto.
+  {
+    const ahorro = h.kwhDia * 0.15 * 30;           // supuesto: el diagnóstico baja 15 % el consumo
+    add('EFICIENCIA', masQue + (h.base > 0.1 ? 15 : 0), [
+      `Gasta ${coma(h.kwhDia)} kWh al día, más que el ${masQue} % de los hogares`,
+      `${Math.round(h.base * 1000)} W encendidos todo el día (nevera, equipos en espera)`,
+    ], { kwhMes: r2(ahorro), pesosMes: Math.round(ahorro * h.precioKwh), nota: 'Supuesto: el diagnóstico baja 15 % el consumo' });
+  }
+
+  // SOLAR: consumo de día alto, sin paneles y con buen pago para financiarlos.
+  if (!h.solar && diurno > 1.2 && h.pago.riesgo < 50) {
+    const kwp = r2(diurno / HSP);
+    add('SOLAR', Math.min(100, diurno / 2.5 * 100) - h.pago.riesgo / 2, [
+      `${coma(diurno)} kWh al día entre 9 a. m. y 4 p. m., cuando hay sol`,
+      `Riesgo de mora de ${h.pago.riesgo} de 100: puede financiar los paneles`,
+    ], { kwhMes: r2(diurno * 30), pesosMes: Math.round(diurno * 30 * h.precioKwh), kwp, nota: `Sistema de ${kwp} kWp, con ${HSP} horas de sol pico supuestas` });
+  }
+
+  // SOLAR + BATERÍAS: ya tiene paneles y entrega energía a la red, o consume mucho de noche y paga bien.
+  if (h.solar) add('SOLAR_BATERIAS', 75, [
+    `Entregó ${Math.round(h.solarKwh)} kWh a la red en el periodo medido`,
+    `${Math.round(h.puntaShare * 100)} % de su energía cae de 6 a 10 p. m.: la batería guarda el sol para la noche`,
+  ], { kwhMes: h.senales.solar.kwhMes, nota: tieneMora ? 'Revisar primero su mora: ofrecer solo con plan de pago' : 'Usa en la noche lo que hoy regala a la red' });
+  else if (h.puntaShare >= 0.23 && h.pago.riesgo < 30 && h.kwhDia >= 4) add('SOLAR_BATERIAS', (h.puntaShare - 0.15) * 400 + (30 - h.pago.riesgo), [
+    `${Math.round(h.puntaShare * 100)} % de su energía cae de 6 a 10 p. m.`,
+    `Gasta ${coma(h.kwhDia)} kWh al día y tiene riesgo de mora de ${h.pago.riesgo} de 100`,
+  ], { nota: 'Paneles de día y batería para la hora pico' });
+
+  // SOLAR COMUNITARIA (VPP) y respuesta de la demanda: consumo fuerte en punta, sin instalar nada.
+  {
+    const noPuedeInstalar = h.pago.riesgo >= 40 || diurno <= 1.2;
+    add('SOLAR_COMUNITARIA', (100 - h.sub.punta) * 0.8 + (noPuedeInstalar ? 20 : 0), [
+      `${Math.round(h.puntaShare * 100)} % de su energía cae en la hora pico, de 6 a 10 p. m.`,
+      `Podría mover ${coma(movible / PUNTA.length)} kW fuera de la punta con avisos de Nivel`,
+      ...(noPuedeInstalar ? ['No necesita techo ni crédito: no instala nada en casa'] : []),
+    ], { kwhMes: r2(movible * 30), pesosMes: Math.round(movible * 30 * h.precioKwh * 0.15), nota: 'Mover 30 % de la punta; descuento propuesto de 15 % sobre lo movido' });
+  }
+
+  // EPM A TU PUERTA: energía reactiva alta (motores o equipos desajustados), cargas fuertes y cortas, consumo irregular.
+  {
+    const reac = h.reactivaRatio, irregular = h.cv >= 0.3;
+    if (reac >= 0.3 || irregular) add('EPM_A_TU_PUERTA', reac * 100 + (irregular ? 25 : 0), [
+      ...(reac >= 0.3 ? [`Energía reactiva igual al ${Math.round(reac * 100)} % de la activa: posible motor o electrodoméstico desajustado`] : []),
+      ...(irregular ? [`Consumo muy irregular de un día a otro (variación de ${Math.round(h.cv * 100)} %)`] : []),
+      ...(h.picosDia > 0.5 ? ['Cargas fuertes y cortas a diario: posible ducha eléctrica, revisar la instalación'] : []),
+    ], { nota: 'Revisión técnica por suscripción' });
+  }
+
+  const productos = cand.filter((c) => c.puntaje >= 35).sort((a, b) => b.puntaje - a.puntaje).map((c, i) => ({ ...c, prioridad: i + 1 }));
   h.productos = productos.slice(0, 3);
   h.kwPuntaMovible = r3(movible / PUNTA.length); // kW promedio que se puede quitar de la punta
 }
@@ -213,6 +279,16 @@ fs.writeFileSync(OUT, JSON.stringify({
   modelo: NB?.modelo ?? null, nino: NB?.nino ?? null,
   promedio, hogares,
 }));
+// Portafolio por hogar en CSV (entregable), junto a las salidas del notebook: no se sube.
+{
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const filas = [['hogar', 'prioridad', 'codigo', 'producto', 'puntaje', 'justificacion', 'kwh_mes', 'pesos_mes'].join(',')];
+  for (const h of hogares) for (const p of h.productos) filas.push([h.id, p.prioridad, p.codigo, q(p.nombre), p.puntaje, q(p.senales.join('; ')), p.kwhMes, p.pesosMes].join(','));
+  const csv = path.join(path.dirname(MODELO_PATH), 'portafolio_hogares.csv');
+  fs.mkdirSync(path.dirname(csv), { recursive: true });
+  fs.writeFileSync(csv, '\ufeff' + filas.join('\n') + '\n');
+  console.log(`portafolio por hogar → ${csv}`);
+}
 console.log(NB ? `riesgo, ICE y El Niño del notebook (${NB.modelo.nombre}, AUC ${NB.modelo.auc})` : 'sin notebook/salidas/modelo_app.json: riesgo por regla provisional');
 console.log(`ok: ${hogares.length} hogares → ${OUT} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
-for (const h of hogares) console.log(h.id, 'ICE', h.ice, h.segmento, h.arquetipo, 'riesgo', h.pago.riesgo, 'sub', JSON.stringify(h.sub), h.productos.map((p) => p.id).join(','));
+for (const h of hogares) console.log(h.id, 'ICE', h.ice, h.segmento, h.arquetipo, 'riesgo', h.pago.riesgo, 'sub', JSON.stringify(h.sub), h.productos.map((p) => `${p.codigo}:${p.puntaje}`).join(' '));

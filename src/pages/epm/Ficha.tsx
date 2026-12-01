@@ -71,13 +71,16 @@ export function Ficha() {
       <section className="ficha-grid">
         <div>
           <h2>Portafolio sugerido</h2>
+          <p className="fine">Hasta 3 productos del portafolio de EPM, en orden de prioridad. El puntaje va de 0 a 100 y cada producto se justifica con señales de los datos del hogar.</p>
           <ol className="offers offers-dense">
-            {h.productos.map((p, i) => (
+            {h.productos.map((p) => (
               <li key={p.id} className="offer">
-                <span className="offer-n num">{i + 1}</span>
+                <span className="offer-n num">{p.prioridad}</span>
                 <div>
-                  <h3>{p.nombre}</h3>
-                  <p>Señal: {p.senal}.</p>
+                  <h3>{p.nombre} <code className="offer-code">{p.codigo}</code></h3>
+                  <p className="offer-que">{p.que}</p>
+                  <p className="offer-por">Por qué, puntaje <span className="num">{p.puntaje}</span> de 100:</p>
+                  <ul className="offer-senales">{p.senales.map((s) => <li key={s}>{s.endsWith('.') ? s : `${s}.`}</li>)}</ul>
                   <p className="offer-v">{p.kwhMes > 0 ? `${n0(p.kwhMes)} kWh al mes` : 'Sin ahorro de energía'}{p.pesosMes > 0 ? `, ${pesos(p.pesosMes)} al mes` : ''}. {p.nota}.</p>
                 </div>
               </li>

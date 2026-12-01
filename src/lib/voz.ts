@@ -94,11 +94,7 @@ function hablarSistema(frases: string[]) {
 }
 
 // ---- La voz de Chigüi: modelo de voz que corre en el navegador (ver voz.worker.ts) ----
-export const VOCES = ['F1', 'F2', 'F3', 'F4', 'F5'] as const;
-const guardada = typeof localStorage !== 'undefined' ? localStorage.getItem('nivel-voz') : null;
-export const VOZ_CHIGUI = { voz: VOCES.includes(guardada as never) ? (guardada as string) : 'F2', speed: 1.05, tono: 1.06 };
-/** Cambia la voz de Chigüi y la recuerda en este navegador. */
-export function elegirVoz(v: string) { VOZ_CHIGUI.voz = v; try { localStorage.setItem('nivel-voz', v); } catch { /* sin almacenamiento */ } }
+export const VOZ_CHIGUI = { voz: 'F1', speed: 1.05, tono: 1.06 };
 export type EstadoVoz = { fase: 'inactiva' | 'cargando' | 'lista' | 'fallo'; avance: number };
 let estadoVoz: EstadoVoz = { fase: 'inactiva', avance: 0 };
 const oyentes = new Set<(e: EstadoVoz) => void>();

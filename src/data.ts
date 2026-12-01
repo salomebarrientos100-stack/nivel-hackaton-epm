@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 
 export type Factura = { fecha: string; vence: string; pago: string | null; estado: string; valor: number; kwh: number; precio: number; subsidio: number; intereses: number; excedentes: number; diasTarde: number | null };
-export type Producto = { id: string; nombre: string; senal: string; kwhMes: number; pesosMes: number; nota: string; kwp?: number };
+/** Un producto del portafolio de EPM recomendado a un hogar, con su prioridad y las señales de los datos que lo justifican. */
+export type Producto = { id: string; codigo: string; nombre: string; que: string; prioridad: number; puntaje: number; senales: string[]; senal: string; kwhMes: number; pesosMes: number; nota: string; kwp?: number };
+/** Nombre corto para tablas: sin el paréntesis. */
+export const nombreCorto = (p: Producto) => p.nombre.replace(/\s*\(.*\)$/, '');
 export type Senal = { kwhMes: number; nota: string };
 export type Hogar = {
   id: string; cuenta: string; categoria: string; desde: string; hasta: string; dias: number;

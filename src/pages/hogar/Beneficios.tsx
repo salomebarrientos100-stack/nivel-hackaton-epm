@@ -52,12 +52,13 @@ export function Beneficios() {
       <section>
         <h2>Lo que te recomendamos</h2>
         <ul className="offers">
-          {h.productos.map((p, i) => (
+          {h.productos.map((p) => (
             <li key={p.id} className="offer">
-              <span className="offer-n num">{i + 1}</span>
+              <span className="offer-n num">{p.prioridad}</span>
               <div>
                 <h3>{p.nombre}</h3>
-                <p>{p.senal}.</p>
+                <p>{p.que}</p>
+                <p className="offer-por">Lo que vimos en tus datos: {p.senales.filter((s) => !/riesgo de mora/i.test(s)).map((s) => s.charAt(0).toLowerCase() + s.slice(1)).join('; ').replace(/\.$/, '')}.</p>
                 {p.pesosMes > 0 && <p className="offer-v"><span className="num">{pesos(p.pesosMes)}</span> al mes, {n0(p.kwhMes)} kWh</p>}
               </div>
             </li>

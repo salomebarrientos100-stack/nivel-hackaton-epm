@@ -34,6 +34,10 @@ cd notebook && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace 
 cd .. && npm run datos                 # la app toma el riesgo, el ICE y El Niño del notebook
 ```
 
+## Portafolio por hogar
+
+Cada hogar recibe hasta 3 productos del portafolio de EPM del reto (EFICIENCIA, SOLAR, SOLAR_COMUNITARIA, SOLAR_BATERIAS, EPM_A_TU_PUERTA, PREPAGO), ordenados por un puntaje de 0 a 100 y justificados con señales de sus datos: riesgo de mora, consumo frente a los demás hogares, consumo de día y en hora pico, energía entregada a la red, energía reactiva y regularidad. Las reglas están en `scripts/build-data.mjs`. `npm run datos` también escribe `notebook/salidas/portafolio_hogares.csv`.
+
 ## Qué es real, estimado o simulado
 
 Cada cifra de la app lleva una etiqueta de origen. Los barrios y la ubicación de los hogares en el mapa son simulados, porque el reto no trae direcciones. El reparto del consumo por cuarto se infiere de la forma de la curva; no viene de medidores por aparato.

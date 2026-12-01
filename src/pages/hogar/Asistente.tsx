@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { horaActual, kwh, n0, pesos, hora, type Datos, type Hogar } from '../../data';
-import { VOCES, VOZ_CHIGUI, callar, despertarAudio, elegirVoz, hablar, normalizar, prepararVoz, useEscucha, useVozChigui } from '../../lib/voz';
+import { callar, despertarAudio, hablar, normalizar, prepararVoz, useEscucha, useVozChigui } from '../../lib/voz';
 import { SUB_NOMBRE, enLaHora, prediccionFactura, rankingBarrios } from './calc';
 
 const SALUDOS = ['¡Claro!', '¡Te cuento!', '¡Buena pregunta!', '¡Mira!'];
@@ -34,7 +34,6 @@ export function Asistente({ h, d }: { h: Hogar; d: Datos }) {
   const preguntar = (q: string) => { const a = responder(q, h, d); setResp({ q, a }); hablar(a); };
   const voz = useEscucha(preguntar);
   const vc = useVozChigui();
-  const [vozSel, setVozSel] = useState(VOZ_CHIGUI.voz);
   useEffect(() => { if (abierto) prepararVoz(); else callar(); }, [abierto]);
   return (
     <div className={`assistant${abierto ? ' is-open' : ''}`}>
@@ -43,13 +42,6 @@ export function Asistente({ h, d }: { h: Hogar; d: Datos }) {
           <div className="assistant-head">
             <h2>Pregúntale a Chigüi</h2>
             <button type="button" className="btn btn-ghost" onClick={() => setAbierto(false)}>Cerrar</button>
-          </div>
-          <div className="assistant-voces" role="group" aria-label="Voz de Chigüi">
-            <span>Voz</span>
-            {VOCES.map((v, i) => (
-              <button key={v} type="button" className="assistant-voz" aria-pressed={vozSel === v}
-                onClick={() => { elegirVoz(v); setVozSel(v); hablar('¡Hola! Soy Chigüi. ¡Juntos cuidamos el embalse!'); }}>{i + 1}</button>
-            ))}
           </div>
           {resp ? (
             <div className="assistant-turn" aria-live="polite">

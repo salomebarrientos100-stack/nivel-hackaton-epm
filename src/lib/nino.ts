@@ -13,7 +13,7 @@ const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 429
  */
 export function porHogar(h: Hogar, e: Escenario) {
   const kwPunta = (h.puntaDia / 4) * e.movible;                       // kW promedio desplazados fuera de 6 a 10 p. m.
-  const kwhAno = h.kwhDia * 365 * e.reduccion + (h.productos.some((p) => p.id === 'permanente') ? h.base * 0.35 * 24 * 365 * 0.3 : 0);
+  const kwhAno = h.kwhDia * 365 * e.reduccion + (h.base > 0.1 ? h.base * 0.35 * 24 * 365 * 0.3 : 0);
   const enRiesgo = h.pago.riesgo >= 50;
   return { kwPunta, kwhAno, enRiesgo, carteraMes: enRiesgo ? h.facturaMedia * e.alza : 0 };
 }
