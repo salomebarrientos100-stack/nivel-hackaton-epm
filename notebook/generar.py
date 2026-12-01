@@ -480,16 +480,16 @@ km = KMeans(K, n_init=20, random_state=SEMILLA).fit(Xp)
 H['grupo'] = km.labels_
 C = pd.DataFrame(km.cluster_centers_, columns=perfil.columns)
 def nombre(c):
-    if c[PUNTA].sum() >= C[PUNTA].sum(axis=1).max() - 1e-9: return 'Búho de la noche'
-    if c[list(range(10, 15))].sum() >= C[list(range(10, 15))].sum(axis=1).max() - 1e-9: return 'Sol de mediodía'
-    if c[list(range(5, 9))].sum() >= C[list(range(5, 9))].sum(axis=1).max() - 1e-9: return 'Madrugador'
-    return 'Constante'
+    if c[PUNTA].sum() >= C[PUNTA].sum(axis=1).max() - 1e-9: return 'Consumo nocturno'
+    if c[list(range(10, 15))].sum() >= C[list(range(10, 15))].sum(axis=1).max() - 1e-9: return 'Consumo diurno'
+    if c[list(range(5, 9))].sum() >= C[list(range(5, 9))].sum(axis=1).max() - 1e-9: return 'Consumo matutino'
+    return 'Consumo parejo'
 nombres = {i: nombre(C.loc[i]) for i in C.index}
 H['arquetipo'] = H.grupo.map(nombres)
 fig, ax = plt.subplots(figsize=(9, 3.6))
 for i in C.index: ax.plot(C.columns, C.loc[i] * 100, lw=2.5, label=f'{nombres[i]} ({(km.labels_ == i).sum()} hogares)')
 ax.axvspan(17.5, 21.5, color=NARANJA, alpha=0.1); ax.set_ylabel('% del consumo del día'); ax.set_xlabel('hora'); ax.legend(frameon=False)
-ax.set_title('Forma del día de cada arquetipo'); plt.tight_layout(); plt.show()
+ax.set_title('Forma del día de cada perfil de consumo'); plt.tight_layout(); plt.show()
 print(f'Mejor silueta: k = {max(sil, key=sil.get)}. Con k = {K} la silueta es {sil[K]:.3f}.')
 """)
 
@@ -724,7 +724,7 @@ app_json = {
                'aucBase': round(rb_['AUC'], 3), 'aucTiempo': round(res_tiempo.loc[ELEGIDO, 'AUC'], 3),
                'aucTiempoBase': round(res_tiempo.loc['Línea base: atraso histórico', 'AUC'], 3)},
     'hogares': {i: {'riesgo': int(score.riesgo_modelo[i]), 'pMora': round(float(score.p_mora[i]), 4), 'ice': int(H.ice[i]),
-                    'segmento': str(H.segmento[i]), 'sub': {k: int(round(S.loc[i, k])) for k in S.columns}} for i in H.index},
+                    'segmento': str(H.segmento[i]), 'arquetipo': str(H.arquetipo[i]), 'sub': {k: int(round(S.loc[i, k])) for k in S.columns}} for i in H.index},
     'nino': {k: {'v': round(float(puntual[k]), 3), 'lo': round(float(boot[k].quantile(0.05)), 3), 'hi': round(float(boot[k].quantile(0.95)), 3)}
              for k in ['MW', 'GWh', 'alto_riesgo', 'cartera_mes']},
     'portafolio': {i: [{k: (float(v) if isinstance(v, (np.floating, float)) else int(v) if isinstance(v, (np.integer,)) else v) for k, v in p.items()} for p in ps]

@@ -174,15 +174,16 @@ for (const h of hogares) {
     lab = X.map((x) => { let best = 0, bd = Infinity; C.forEach((c, j) => { const d = x.reduce((s, v, i) => s + (v - c[i]) ** 2, 0); if (d < bd) { bd = d; best = j; } }); return best; });
     C = C.map((c, j) => { const m = X.filter((_, i) => lab[i] === j); return m.length ? c.map((_, i) => mean(m.map((x) => x[i]))) : c; });
   }
-  // Nombres asignados sin repetir: el centroide más nocturno, luego el de mediodía, luego el de la mañana; el que sobra es "Constante".
+  // Nombres asignados sin repetir: el centroide más nocturno, luego el de mediodía, luego el de la mañana; el que sobra es "Consumo parejo".
   const feat = C.map((c) => ({ noche: c[19] + c[20] + c[21] + c[22], dia: c[10] + c[11] + c[12] + c[13] + c[14], manana: c[5] + c[6] + c[7] + c[8] }));
   const names = Array(k).fill(null);
   const pick = (score, name) => { let best = -1, bv = -Infinity; feat.forEach((f, j) => { if (names[j] == null && score(f) > bv) { bv = score(f); best = j; } }); if (best >= 0) names[best] = name; };
-  pick((f) => f.noche - f.dia, 'Búho de la noche');
-  pick((f) => f.dia - f.noche, 'Sol de mediodía');
-  pick((f) => f.manana, 'Madrugador');
-  names.forEach((nm, j) => { if (nm == null) names[j] = 'Constante'; });
-  hogares.forEach((h, i) => { h.arquetipo = names[lab[i]]; });
+  pick((f) => f.noche - f.dia, 'Consumo nocturno');
+  pick((f) => f.dia - f.noche, 'Consumo diurno');
+  pick((f) => f.manana, 'Consumo matutino');
+  names.forEach((nm, j) => { if (nm == null) names[j] = 'Consumo parejo'; });
+  // Si existe la salida del notebook, el perfil viene de ahí (sección 7) para que app y notebook coincidan.
+  hogares.forEach((h, i) => { h.arquetipo = NB?.hogares[h.id]?.arquetipo ?? names[lab[i]]; });
 }
 
 // Señales de uso (NILM ligero) y portafolio

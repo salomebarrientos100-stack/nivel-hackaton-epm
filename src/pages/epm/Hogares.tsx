@@ -72,7 +72,7 @@ export function Hogares() {
           <div className="table-wrap">
             <table className="table table-dense">
               <thead>
-                <tr><th>Hogar</th><th>ICE</th><th>Segmento</th><th>Arquetipo</th><th className="num">kWh al día</th><th className="num">En punta</th><th className="num">Riesgo de pago</th><th>Primera oferta</th></tr>
+                <tr><th>Hogar</th><th>ICE</th><th>Segmento</th><th>Perfil de consumo</th><th className="num">kWh al día</th><th className="num">En punta</th><th className="num">Riesgo de pago</th><th>Primera oferta</th></tr>
               </thead>
               <tbody>
                 {filas.map((h) => (

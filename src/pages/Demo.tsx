@@ -35,7 +35,7 @@ function pasos(h: Hogar, d: Datos): Paso[] {
     },
     {
       t: `Conozca al hogar ${h.id}`,
-      p: `${h.arquetipo}. Gasta ${kwh(h.kwhDia, 1)} al día y el ${n0(h.puntaShare * 100)} % cae en la hora pico.${h.solar ? ' Además tiene paneles: de día le entrega energía a la red.' : ''}`,
+      p: `Perfil de ${h.arquetipo.toLowerCase()}. Gasta ${kwh(h.kwhDia, 1)} al día y el ${n0(h.puntaShare * 100)} % cae en la hora pico.${h.solar ? ' Además tiene paneles: de día le entrega energía a la red.' : ''}`,
       v: <Curva24 serie={h.perfil} referencia={d.promedio} etiqueta={`Día típico de ${h.id}`} alto={260} inyeccion={h.solar ? h.inyeccion : undefined} />,
       nota: <Origen tipo="real">día típico del año medido</Origen>,
     },
@@ -63,7 +63,7 @@ function pasos(h: Hogar, d: Datos): Paso[] {
     },
     {
       t: 'Qué le ofrece EPM',
-      p: 'Cada oferta sale de una señal de su propia curva o de sus pagos, no de un catálogo.',
+      p: 'Del portafolio de EPM, los productos que sus propios datos justifican, en orden de prioridad.',
       v: (
         <ul className="demo-offers">
           {h.productos.map((p) => <li key={p.id}><strong>{p.nombre}</strong><span>{p.senal}</span>{p.pesosMes > 0 && <span className="num">{pesos(p.pesosMes)} al mes</span>}</li>)}

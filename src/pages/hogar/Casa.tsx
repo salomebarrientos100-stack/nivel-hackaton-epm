@@ -6,10 +6,10 @@ import { hora, horaActual, kwh, n0, pesos } from '../../data';
 import { useHogar } from './HogarShell';
 
 const ARQ: Record<string, string> = {
-  'Búho de la noche': 'Tu casa vive de noche: casi todo tu consumo llega después de las 6 p. m.',
-  'Sol de mediodía': 'Tu casa consume más en el día: buena señal para paneles solares.',
-  'Madrugador': 'Tu casa arranca temprano: el consumo sube antes de las 8 a. m.',
-  'Constante': 'Tu casa consume parejo todo el día, sin un pico muy marcado.',
+  'Consumo nocturno': 'Tu casa vive de noche: casi todo tu consumo llega después de las 6 p. m.',
+  'Consumo diurno': 'Tu casa consume más en el día: buena señal para paneles solares.',
+  'Consumo matutino': 'Tu casa arranca temprano: el consumo sube antes de las 8 a. m.',
+  'Consumo parejo': 'Tu casa consume parejo todo el día, sin un pico muy marcado.',
 };
 
 export function Casa() {
@@ -56,7 +56,7 @@ export function Casa() {
       </section>
 
       <section className="persona">
-        <h2>Tu casa es «{h.arquetipo}»</h2>
+        <h2>Tu perfil: {h.arquetipo.toLowerCase()}</h2>
         <p>{ARQ[h.arquetipo]}</p>
       </section>
 

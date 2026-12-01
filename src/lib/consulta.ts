@@ -43,8 +43,8 @@ export function interpretar(texto: string): Consulta {
   if (has('prioritari', 'peores', 'atender primero')) f.push({ id: 'seg-p', texto: 'Segmento prioritario', prueba: (h) => h.segmento === 'Prioritario' });
   if (has('mejorable')) f.push({ id: 'seg-m', texto: 'Segmento mejorable', prueba: (h) => h.segmento === 'Mejorable' });
   if (has('variable', 'inestable', 'volatil')) f.push({ id: 'cv', texto: 'Consumo inestable de un día a otro', prueba: (h, all) => h.cv >= p(all, (x) => x.cv, 0.66) });
-  for (const [k, nombre] of [['buho', 'Búho de la noche'], ['madrugad', 'Madrugador'], ['mediodia', 'Sol de mediodía'], ['constante', 'Constante']] as const)
-    if (t.includes(k)) f.push({ id: `arq-${k}`, texto: `Arquetipo: ${nombre}`, prueba: (h) => h.arquetipo === nombre });
+  for (const [k, nombre] of [['nocturn', 'Consumo nocturno'], ['diurno', 'Consumo diurno'], ['matutin', 'Consumo matutino'], ['parejo', 'Consumo parejo']] as const)
+    if (t.includes(k)) f.push({ id: `arq-${k}`, texto: `Perfil: ${nombre}`, prueba: (h) => h.arquetipo === nombre });
   for (const [k, nombre] of [['loma verde', 'Loma Verde'], ['quebrada', 'La Quebrada'], ['mirador', 'El Mirador'], ['guadual', 'Los Guaduales']] as const)
     if (t.includes(k)) f.push({ id: `b-${k}`, texto: `Barrio ${nombre} (simulado)`, prueba: (h) => h.barrio === nombre });
 
@@ -69,5 +69,5 @@ export const EJEMPLOS = [
   'Hogares con mucho consumo en punta que pagan bien',
   'Los 5 mejores candidatos a paneles solares',
   'Clientes en mora con consumo permanente alto',
-  'Búhos de la noche del barrio La Quebrada',
+  'Consumo nocturno en el barrio La Quebrada',
 ];
