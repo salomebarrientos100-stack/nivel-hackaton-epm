@@ -31,8 +31,7 @@ notebook/salidas/
 nivel.html
 dist-standalone/
 notebook/.ipynb_checkpoints/
-# el notebook ejecutado y su copia HTML traen resultados por hogar: se regeneran con notebook/generar.py
-notebook/*.ipynb
+# copia HTML del notebook: se regenera con nbconvert
 notebook/*.html
 .claude/settings.local.json
 .claude/

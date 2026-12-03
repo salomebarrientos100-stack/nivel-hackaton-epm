@@ -13,7 +13,7 @@ Detrás de las dos hay un notebook en Python. Va de los datos puros del reto a l
 
 **Ábrela en la web: [nivel-epm.vercel.app](https://nivel-epm.vercel.app).** Desde ahí se entra a la app del hogar (por ejemplo [/hogar/H15/hoy](https://nivel-epm.vercel.app/hogar/H15/hoy)) y al panel de EPM ([/epm](https://nivel-epm.vercel.app/epm)).
 
-> El repositorio solo tiene el código. La versión web usa los datos del reto.
+> El repositorio tiene el código y el notebook con sus resultados. Los archivos CSV del reto no están aquí. La versión web usa los datos del reto.
 
 ## Contenido
 
@@ -413,6 +413,8 @@ El tamaño de muestra por grupo sale de una prueba t de dos grupos: n = 2 · (z�
 
 ## El notebook
 
+**El notebook ya ejecutado, con sus tablas y gráficas, está en [`notebook/nivel_ice_mora.ipynb`](notebook/nivel_ice_mora.ipynb).** GitHub lo muestra directamente, sin instalar nada.
+
 `notebook/generar.py` arma el notebook `nivel_ice_mora.ipynb` y escribe sus salidas en `notebook/salidas/`. Todas las cifras se calculan ahí; el texto no lleva números escritos a mano. Secciones:
 
 1. **Carga y calidad de los datos**: duplicados, negativos, ceros y horas faltantes. Las horas faltantes no se rellenan, y los días con menos de 22 horas medidas no entran a las cifras diarias. Las facturas, los pagos y la mora se enlazan por hogar y fecha de vencimiento, porque `facturas.csv` no trae número de factura.
@@ -449,7 +451,7 @@ Cada cifra de la app lleva una etiqueta pequeña que dice de dónde sale:
 
 ## Privacidad
 
-- Los datos del reto no están en este repositorio: `public/data/`, `nivel.html`, `notebook/salidas/` y el notebook ejecutado están en `.gitignore`. La versión web sí los usa.
+- Los archivos CSV del reto no están en este repositorio: `public/data/`, `nivel.html` y `notebook/salidas/` están en `.gitignore`. El notebook ejecutado sí está, con sus resultados por hogar, y la versión web usa los datos del reto.
 - La búsqueda en lenguaje natural del panel funciona con reglas locales.
 - La voz de Chigüi corre en el navegador. Solo se descarga el modelo; nunca se envía texto.
 - El reconocimiento de voz es el del navegador. En Chrome, el audio se procesa en los servidores del proveedor del navegador; si eso no es aceptable, se puede escribir en vez de hablar.
@@ -503,6 +505,7 @@ Otros comandos:
 ```
 ├── scripts/build-data.mjs     CSV del reto → public/data/hogares.json (ICE, señales, portafolio, barrios)
 ├── notebook/generar.py        arma el notebook del análisis y sus salidas
+├── notebook/nivel_ice_mora.ipynb  el notebook ya ejecutado, con resultados
 ├── src/
 │   ├── main.tsx               rutas de la app
 │   ├── data.ts                tipos, carga de datos, formatos (pesos, horas, fechas) y equivalencias
@@ -540,7 +543,7 @@ Otros comandos:
 
 Declarado según las reglas del reto:
 
-- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en mi computador. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio.
+- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en mi computador. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los archivos CSV del reto no se subieron a este repositorio.
 - **Voz de Chigüi**: es Supertonic 2, un modelo de voz abierto que corre en el navegador.
 - **Video del pitch**: se editó con ayuda de Claude y HyperFrames.
 
