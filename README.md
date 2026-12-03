@@ -9,7 +9,7 @@ Nivel toma el consumo hora a hora de cada hogar, sus facturas y su historia de p
 - **Para la familia**, una app de celular protagonizada por **Chigüi**, un chigüiro que vive en un embalse. El agua sube cuando el hogar saca consumo de la hora pico (6 a 10 p. m.). La app le dice a la familia cuánto ahorra en pesos y en litros de agua, le muestra su casa por dentro hora por hora, le anticipa la factura y la pone a competir con su barrio.
 - **Para EPM**, un panel con el ICE de cada hogar y una búsqueda en lenguaje natural ("hogares en mora con mucho consumo en la noche"). Incluye la ficha de cada cliente con su riesgo de mora y los productos que conviene ofrecerle, un mapa por barrios, un simulador del aporte ante El Niño con intervalos de confianza y el diseño de un piloto A/B para medir si la app funciona.
 
-Detrás de las dos hay un notebook en Python. Va de los datos crudos del reto a las cifras que muestra la app: limpieza, modelo de mora validado, ICE con análisis de sensibilidad, arquetipos de consumo, impacto ante El Niño y portafolio por hogar.
+Detrás de las dos hay un notebook en Python. Va de los datos puros del reto a las cifras que muestra la app: limpieza, modelo de mora validado, ICE con análisis de sensibilidad, arquetipos de consumo, impacto ante El Niño y portafolio por hogar.
 
 **Ábrela en la web: [nivel-epm.vercel.app](https://nivel-epm.vercel.app).** Desde ahí se entra a la app del hogar (por ejemplo [/hogar/H15/hoy](https://nivel-epm.vercel.app/hogar/H15/hoy)) y al panel de EPM ([/epm](https://nivel-epm.vercel.app/epm)).
 
