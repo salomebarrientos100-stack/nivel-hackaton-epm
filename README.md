@@ -11,6 +11,8 @@ Nivel toma el consumo hora a hora de cada hogar, sus facturas y su historia de p
 
 Detrás de las dos hay un notebook en Python. Va de los datos crudos del reto a las cifras que muestra la app: limpieza, modelo de mora validado, ICE con análisis de sensibilidad, arquetipos de consumo, impacto ante El Niño y portafolio por hogar.
 
+**Ábrela en la web: [nivel-epm.vercel.app](https://nivel-epm.vercel.app).** Desde ahí se entra a la app del hogar (por ejemplo [/hogar/H15/hoy](https://nivel-epm.vercel.app/hogar/H15/hoy)) y al panel de EPM ([/epm](https://nivel-epm.vercel.app/epm)).
+
 > **Los datos del reto no están en este repositorio.** Las reglas del reto no permiten subirlos a servicios externos sin autorización, así que aquí solo está el código. Para correr la app hace falta una copia local de los datos (ver [Cómo correrlo](#cómo-correrlo)).
 
 ## Contenido
