@@ -540,7 +540,7 @@ Otros comandos:
 
 Declarado según las reglas del reto:
 
-- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en el computador del equipo. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio ni a ningún otro servicio.
+- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en mi computador. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio ni a ningún otro servicio.
 - **Voz de Chigüi**: es Supertonic 2, un modelo de voz abierto que corre en el navegador.
 - **Video del pitch**: se editó con ayuda de Claude y HyperFrames.
 

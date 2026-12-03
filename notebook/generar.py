@@ -72,7 +72,7 @@ cons.head(3)
 
 md("""
 ### Consumo hora a hora
-Revisamos duplicados, valores negativos, ceros y horas faltantes por hogar. Una hora faltante no se rellena: los promedios se calculan con las horas medidas y los días con menos de 22 horas no entran a las cifras diarias.
+Reviso duplicados, valores negativos, ceros y horas faltantes por hogar. Una hora faltante no se rellena: los promedios se calculan con las horas medidas y los días con menos de 22 horas no entran a las cifras diarias.
 """)
 py("""
 dup = int(cons.duplicated(['id_service', 'date']).sum())
@@ -254,7 +254,7 @@ et[CONJUNTOS['Todas']].describe().T[['count', 'mean', 'min', 'max']]
 
 md("""
 ### Qué variables usar
-Con 300 facturas, muchas variables pueden empeorar el modelo. Comparamos tres conjuntos con dos niveles de regularización y **reportamos todos**. El conjunto «Solo consumo y factura» responde una pregunta del reto: ¿el consumo hora a hora predice la mora sin mirar la historia de pagos?
+Con 300 facturas, muchas variables pueden empeorar el modelo. Comparo tres conjuntos con dos niveles de regularización y **reporto todos**. El conjunto «Solo consumo y factura» responde una pregunta del reto: ¿el consumo hora a hora predice la mora sin mirar la historia de pagos?
 """)
 py("""
 def logistica(C):
@@ -287,12 +287,12 @@ seleccion.round(3)
 
 md("""
 ### Validación
-Con 22 hogares, el riesgo real es que el modelo **memorice hogares**. Por eso validamos de dos formas:
+Con 22 hogares, el riesgo real es que el modelo **memorice hogares**. Por eso valido de dos formas:
 
 - **Por hogar (GroupKFold, 5 grupos):** el modelo nunca ve facturas del hogar que predice. Mide si sirve para clientes nuevos.
 - **En el tiempo:** se entrena con el 70 % más antiguo de las facturas y se prueba con el 30 % más reciente. Mide si sirve hacia adelante.
 
-Los intervalos son del 90 % y salen de un bootstrap **por hogar** (se remuestrean hogares, no facturas), porque las facturas de un mismo hogar no son independientes. Comparamos contra una **línea base** sin modelo: la tasa de atraso que el hogar ya traía.
+Los intervalos son del 90 % y salen de un bootstrap **por hogar** (se remuestrean hogares, no facturas), porque las facturas de un mismo hogar no son independientes. Comparo contra una **línea base** sin modelo: la tasa de atraso que el hogar ya traía.
 """)
 py("""
 def modelos():
@@ -342,7 +342,7 @@ res_tiempo.round(3)
 """)
 
 py("""
-# Elegimos la regresión logística salvo que el boosting le gane con claridad en ambas validaciones: es más fácil de explicar a un cliente y a un regulador.
+# Elijo la regresión logística salvo que el boosting le gane con claridad en ambas validaciones: es más fácil de explicar a un cliente y a un regulador.
 gana_gb = all(r.loc['Gradient boosting', 'AUC'] > r.loc['Regresión logística', 'AUC'] + 0.03 for r in (res_hogar, res_tiempo))
 ELEGIDO = 'Gradient boosting' if gana_gb else 'Regresión logística'
 print('Modelo elegido:', ELEGIDO)
@@ -380,7 +380,7 @@ md("""
 ## 5. Scoring: riesgo de la próxima factura
 Para cada hogar se toma su factura más reciente y se calcula la probabilidad de mora con el modelo entrenado en todas las facturas etiquetadas.
 
-**¿Sirve el modelo para simular un alza de tarifa?** Solo si en los datos las facturas más caras de lo habitual se asocian con más mora. Lo revisamos abajo con el coeficiente del valor de la factura.
+**¿Sirve el modelo para simular un alza de tarifa?** Solo si en los datos las facturas más caras de lo habitual se asocian con más mora. Lo reviso abajo con el coeficiente del valor de la factura.
 """)
 py("""
 ult = fx.sort_values('date').groupby('id_service').tail(1).set_index('id_service')
@@ -469,7 +469,7 @@ H.join(S.round(0).add_prefix('sub_'))[['ice', 'segmento', 'sub_punta', 'sub_efic
 
 md("""
 ## 7. Arquetipos de consumo
-Agrupamos los hogares por la **forma** de su día (perfil horario normalizado para que sume 1), no por cuánto gastan. Probamos de 2 a 6 grupos y reportamos la silueta de cada uno.
+Agrupo los hogares por la **forma** de su día (perfil horario normalizado para que sume 1), no por cuánto gastan. Pruebo de 2 a 6 grupos y reporto la silueta de cada uno.
 """)
 py("""
 Xp = perfil.div(perfil.sum(axis=1), axis=0).values
@@ -546,7 +546,7 @@ print(f'La mitad de la potencia movible está en {int((acum < 0.5).sum()) + 1} d
 md("""
 ## 9. Portafolio de productos por hogar
 
-El reto entrega seis productos de EPM (`portafolio.csv`). Para cada hogar recomendamos **hasta 3, ordenados por prioridad**, y cada uno se justifica con señales de sus propios datos.
+El reto entrega seis productos de EPM (`portafolio.csv`). Para cada hogar recomiendo **hasta 3, ordenados por prioridad**, y cada uno se justifica con señales de sus propios datos.
 
 **Cómo se decide.** Cada producto tiene una regla de negocio que da un **puntaje de 0 a 100** a partir de señales medibles. Un producto entra si su puntaje llega a **35**, y se ordenan de mayor a menor.
 
