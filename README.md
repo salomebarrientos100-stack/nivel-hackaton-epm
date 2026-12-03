@@ -13,7 +13,7 @@ Detrás de las dos hay un notebook en Python. Va de los datos puros del reto a l
 
 **Ábrela en la web: [nivel-epm.vercel.app](https://nivel-epm.vercel.app).** Desde ahí se entra a la app del hogar (por ejemplo [/hogar/H15/hoy](https://nivel-epm.vercel.app/hogar/H15/hoy)) y al panel de EPM ([/epm](https://nivel-epm.vercel.app/epm)).
 
-> **Los datos del reto no están en este repositorio.** Las reglas del reto no permiten subirlos a servicios externos sin autorización, así que aquí solo está el código. Para correr la app hace falta una copia local de los datos (ver [Cómo correrlo](#cómo-correrlo)).
+> El repositorio solo tiene el código. La versión web usa los datos del reto.
 
 ## Contenido
 
@@ -449,7 +449,7 @@ Cada cifra de la app lleva una etiqueta pequeña que dice de dónde sale:
 
 ## Privacidad
 
-- Los datos del reto se leen de una carpeta local y **no salen del computador**. No están en este repositorio: `public/data/`, `nivel.html`, `notebook/salidas/` y el notebook ejecutado están en `.gitignore`.
+- Los datos del reto no están en este repositorio: `public/data/`, `nivel.html`, `notebook/salidas/` y el notebook ejecutado están en `.gitignore`. La versión web sí los usa.
 - La búsqueda en lenguaje natural del panel funciona con reglas locales.
 - La voz de Chigüi corre en el navegador. Solo se descarga el modelo; nunca se envía texto.
 - El reconocimiento de voz es el del navegador. En Chrome, el audio se procesa en los servidores del proveedor del navegador; si eso no es aceptable, se puede escribir en vez de hablar.
@@ -540,7 +540,7 @@ Otros comandos:
 
 Declarado según las reglas del reto:
 
-- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en mi computador. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio ni a ningún otro servicio.
+- **Código**: el código de la app y del notebook se escribió con ayuda de Claude (Anthropic), un asistente de IA que trabajó en mi computador. Para escribirlo, Claude leyó partes de los datos (encabezados, muestras y resultados del notebook). Los datos no se subieron a este repositorio.
 - **Voz de Chigüi**: es Supertonic 2, un modelo de voz abierto que corre en el navegador.
 - **Video del pitch**: se editó con ayuda de Claude y HyperFrames.
 
